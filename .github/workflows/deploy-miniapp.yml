@@ -1,10 +1,11 @@
-name: Deploy Mini App to GitHub Pages
+name: Deploy SEO reports to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'mini-app/**'
+      - 'mini-app/seo-reports/**'
+      - '.github/workflows/deploy-miniapp.yml'
   workflow_dispatch:
 
 permissions:
@@ -26,13 +27,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Inject API base URL
+      - name: Stage SEO reports
         run: |
-          # Insert meta tag with API base URL into index.html
-          API_URL="${{ vars.MINIAPP_API_URL }}"
-          if [ -n "$API_URL" ]; then
-            sed -i "s|</head>|  <meta name=\"api-base\" content=\"${API_URL}\">\n</head>|" mini-app/index.html
-          fi
+          mkdir -p "${RUNNER_TEMP}/seo-pages"
+          cp -a mini-app/seo-reports "${RUNNER_TEMP}/seo-pages/"
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -40,7 +38,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: mini-app
+          path: ${{ runner.temp }}/seo-pages
 
       - name: Deploy to GitHub Pages
         id: deployment
