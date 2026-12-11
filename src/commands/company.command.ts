@@ -5,8 +5,6 @@ import {
   updateCompanyStatus,
 } from '../services/firestore.service';
 
-const MINI_APP_URL = process.env.MINI_APP_URL || '';
-
 // /tender new <название>
 export async function handleNewTender(ctx: Context) {
   const text = ctx.message && 'text' in ctx.message ? ctx.message.text : '';
@@ -29,12 +27,6 @@ export async function handleNewTender(ctx: Context) {
       reply_markup: {
         inline_keyboard: [
           [{ text: '🤖 Запустить AI анализ', callback_data: `ai_tender_${company.id}` }],
-          ...(MINI_APP_URL
-            ? [[{
-                text: '📋 Открыть в приложении',
-                web_app: { url: `${MINI_APP_URL}?startapp=company_${company.id}` },
-              }]]
-            : []),
         ],
       },
     }
@@ -60,16 +52,6 @@ export async function handleNewCampaign(ctx: Context) {
     `🟢 *Кампания создана*\n\n*${company.name}*\nСтатус: Active\n\nID: \`${company.id}\``,
     {
       parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [
-          ...(MINI_APP_URL
-            ? [[{
-                text: '📋 Открыть',
-                web_app: { url: `${MINI_APP_URL}?startapp=company_${company.id}` },
-              }]]
-            : []),
-        ],
-      },
     }
   );
 }

@@ -2,8 +2,6 @@ import { Context } from 'telegraf';
 import { parseBrief } from '../services/ai.service';
 import { createCompany, createAgencyTask } from '../services/firestore.service';
 
-const MINI_APP_URL = process.env.MINI_APP_URL || '';
-
 // Обработчик входящих документов (PDF, DOCX, TXT и т.д.)
 export async function handleDocument(ctx: Context) {
   if (!ctx.message || !('document' in ctx.message)) return;
@@ -53,13 +51,6 @@ export async function handleCreateTenderFromFile(ctx: Context) {
     metadata: { sourceFileId: fileId },
   });
 
-  const openBtn = MINI_APP_URL
-    ? [[{
-        text: '📋 Открыть в приложении',
-        web_app: { url: `${MINI_APP_URL}?startapp=company_${company.id}` },
-      }]]
-    : [];
-
   await ctx.editMessageText(
     `📥 *Тендер создан*\n\n*${company.name}*\nID: \`${company.id}\`\n\nДокумент прикреплён. Запусти AI анализ чтобы структурировать бриф.`,
     {
@@ -67,7 +58,6 @@ export async function handleCreateTenderFromFile(ctx: Context) {
       reply_markup: {
         inline_keyboard: [
           [{ text: '🤖 Запустить AI анализ', callback_data: `ai_tender_${company.id}` }],
-          ...openBtn,
         ],
       },
     }

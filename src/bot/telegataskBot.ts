@@ -71,7 +71,6 @@ import type { KnowledgeSourceTelegram } from "../models/knowledge";
 import { buildTelegramMessageLink, formatSourceFallback } from "../utils/telegramLink";
 import { extractFileRefFromMessage } from "../utils/fileRef";
 import { startScheduler, stopScheduler } from "../services/scheduler";
-import { autoSaveFilesToKnowledge } from "../services/autoSaveFiles";
 import { getCommandVariants } from "../config/commands";
 import type { TaskPriority } from "../models/task";
 import { SkillRouter } from "../core/router";
@@ -736,12 +735,6 @@ function buildTasksUiKeyboard(session: TasksUiSession) {
   const done = Markup.button.callback("✅", "tasksui:done");
   const del = Markup.button.callback("🗑", "tasksui:delete");
 
-  const miniAppUrl = process.env.MINI_APP_URL;
-  const webappBtn = miniAppUrl
-    ? // Telegraf supports web_app buttons for inline keyboards.
-      (Markup.button.webApp("📋", miniAppUrl) as any)
-    : null;
-
   const start = page * TASKS_UI_PAGE_SIZE;
   const end = Math.min(total, start + TASKS_UI_PAGE_SIZE);
   const countOnPage = Math.max(0, end - start);
@@ -757,7 +750,7 @@ function buildTasksUiKeyboard(session: TasksUiSession) {
     pickButtons.push(Markup.button.callback(label, `tasksui:select:${i + 1}`));
   }
 
-  const row1 = webappBtn ? [webappBtn, prev, next, done, del] : [prev, next, done, del];
+  const row1 = [prev, next, done, del];
   return Markup.inlineKeyboard([row1, pickButtons]);
 }
 
@@ -1068,12 +1061,6 @@ function buildTaskListWithActionsKeyboard(
   const MAX_TASKS = 20;
   const ids = taskIds.slice(0, MAX_TASKS);
   const rows: any[][] = [];
-
-  // Mini App button (if configured)
-  const miniAppUrl = process.env.MINI_APP_URL;
-  if (miniAppUrl) {
-    rows.push([{ text: "📋 Открыть менеджер задач", web_app: { url: miniAppUrl } }]);
-  }
 
   for (const id of ids) {
     rows.push([
@@ -4394,7 +4381,6 @@ export function initTelegataskBot(): void {
 
     logIncomingMessage(ctx);
     await storeIncomingMessage(ctx);
-    await autoSaveFilesToKnowledge(ctx);
     try {
       const handledMediaPlanning = await mediaPlanningHandlers.handleMessage(ctx);
       if (handledMediaPlanning) {

@@ -31,8 +31,6 @@ import {
   updateAgencyTaskFire,
 } from "../../services/firestore.service";
 
-const MINI_APP_URL = process.env.MINI_APP_URL || '';
-
 // ============================================================
 // Handlers
 // ============================================================
@@ -63,10 +61,6 @@ async function handleTender(ctx: SkillContext): Promise<SkillResult> {
     metadata: {},
   });
 
-  const openRow = MINI_APP_URL
-    ? [{ text: '📋 Открыть в приложении', callbackData: `_webappurl_company_${company.id}` }]
-    : [];
-
   return {
     handled: true,
     messages: [{
@@ -75,7 +69,6 @@ async function handleTender(ctx: SkillContext): Promise<SkillResult> {
     }],
     buttons: [
       [{ text: '🤖 Запустить AI анализ', callbackData: `ai_tender_${company.id}` }],
-      ...(openRow.length ? [openRow] : []),
     ],
   };
 }
